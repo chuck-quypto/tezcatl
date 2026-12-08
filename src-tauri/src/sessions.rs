@@ -240,6 +240,16 @@ impl Sessions {
              CREATE TABLE IF NOT EXISTS purged_sources(id TEXT PRIMARY KEY);
              CREATE TABLE IF NOT EXISTS source_directories(id TEXT PRIMARY KEY,identity TEXT NOT NULL);",
         )?;
+        // Sources recorded before identity pinning are adopted once. Whether any are waiting is
+        // fixed when this marker is first written: a new install has none, and a source that
+        // loses its identity later is never adopted. Earlier builds adopted only while no source
+        // had an identity, so one chosen first left every older source unread.
+        state.execute_batch(
+            "BEGIN IMMEDIATE;
+             CREATE TABLE IF NOT EXISTS source_adoption(id INTEGER PRIMARY KEY CHECK(id=1),pending INTEGER NOT NULL);
+             INSERT OR IGNORE INTO source_adoption SELECT 1,EXISTS(SELECT 1 FROM sources WHERE id NOT IN (SELECT id FROM source_directories));
+             COMMIT;",
+        )?;
         result.index()?.execute_batch(CHUNKS_SCHEMA)?;
         result.index()?.execute_batch(
             "CREATE TABLE IF NOT EXISTS details(id TEXT PRIMARY KEY,value TEXT NOT NULL);",
@@ -429,12 +439,23 @@ impl Sessions {
     // instead of asking for every source again. A folder that moved or became a link still needs
     // the picker, and a single missing identity later on is never filled in this way.
     fn adopt_legacy_sources(&self, db: &Connection) -> Result<()> {
-        let recorded: i64 =
-            db.query_row("SELECT COUNT(*) FROM source_directories", [], |r| r.get(0))?;
-        if recorded != 0 {
+        let pending: bool = db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM source_adoption WHERE pending=1)",
+            [],
+            |r| r.get(0),
+        )?;
+        if !pending {
             return Ok(());
         }
         for source in Self::source_rows(db)? {
+            let recorded: bool = db.query_row(
+                "SELECT EXISTS(SELECT 1 FROM source_directories WHERE id=?1)",
+                [&source.id],
+                |r| r.get(0),
+            )?;
+            if recorded {
+                continue;
+            }
             let Ok((root, authority)) = Self::approve_root(Path::new(&source.root)) else {
                 continue;
             };
@@ -461,6 +482,7 @@ impl Sessions {
                     .insert(source.id.clone(), authority);
             }
         }
+        db.execute("UPDATE source_adoption SET pending=0 WHERE id=1", [])?;
         Ok(())
     }
     fn enable_canonical(
