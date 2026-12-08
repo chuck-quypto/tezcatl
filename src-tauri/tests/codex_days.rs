@@ -86,7 +86,7 @@ fn a_legacy_sessions_folder_is_adopted_once_and_keeps_reading() {
     drop(archive);
     rusqlite::Connection::open(data.join("session-sources.sqlite"))
         .unwrap()
-        .execute_batch("DROP TABLE source_directories;")
+        .execute_batch("DROP TABLE source_directories; DROP TABLE IF EXISTS source_adoption;")
         .unwrap();
     day(&sessions, "2026-10-07", "NewCanary");
 
@@ -99,6 +99,40 @@ fn a_legacy_sessions_folder_is_adopted_once_and_keeps_reading() {
         .query_row("SELECT COUNT(*) FROM source_directories", [], |r| r.get(0))
         .unwrap();
     assert_eq!(recorded, 1);
+}
+
+// An earlier build adopted older sources only while none had an identity, so a source chosen
+// after the upgrade left every older one unread.
+#[test]
+fn older_sources_are_adopted_even_when_a_newer_source_has_an_identity() {
+    let fixture = tempfile::tempdir().unwrap();
+    let data = fixture.path().join("data");
+    let older = fixture.path().join("older");
+    let newer = fixture.path().join("newer");
+    day(&older, "2026-10-06", "OlderCanary");
+    day(&newer, "2026-10-06", "NewerCanary");
+    let archive = Sessions::new(data.clone()).unwrap();
+    let source = archive.enable(&older).unwrap();
+    archive.enable(&newer).unwrap();
+    archive.scan(|_| true).unwrap();
+    drop(archive);
+    rusqlite::Connection::open(data.join("session-sources.sqlite"))
+        .unwrap()
+        .execute_batch(&format!(
+            "DELETE FROM source_directories WHERE id='{}'; DROP TABLE IF EXISTS source_adoption;",
+            source.id
+        ))
+        .unwrap();
+    day(&older, "2026-10-07", "LaterOlderCanary");
+
+    let archive = Sessions::new(data.clone()).unwrap();
+    assert_eq!(archive.refresh(|_| true).unwrap().failed, 0);
+    assert_eq!(archive.search("LaterOlderCanary").unwrap().len(), 1);
+    let recorded: i64 = rusqlite::Connection::open(data.join("session-sources.sqlite"))
+        .unwrap()
+        .query_row("SELECT COUNT(*) FROM source_directories", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(recorded, 2);
 }
 
 #[test]
@@ -114,7 +148,7 @@ fn a_moved_legacy_sessions_folder_keeps_its_index_until_selected_again() {
     drop(archive);
     rusqlite::Connection::open(data.join("session-sources.sqlite"))
         .unwrap()
-        .execute_batch("DROP TABLE source_directories;")
+        .execute_batch("DROP TABLE source_directories; DROP TABLE IF EXISTS source_adoption;")
         .unwrap();
     std::fs::rename(&sessions, &moved).unwrap();
 
