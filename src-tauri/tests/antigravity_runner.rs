@@ -57,9 +57,18 @@ if mode == "hook-decisions":
     ]
     if os.name != "nt":
         events.append(('{"toolCall":{"name":"other","name":"finish"}}', "deny"))
-    for event, decision in events:
-        answer = subprocess.run(hook, input=event, text=True, capture_output=True, shell=True, timeout=60, check=True)
-        assert json.loads(answer.stdout)["decision"] == decision, event
+    # Windows PowerShell can take tens of seconds to start on a busy machine, so the checks run
+    # together, and each finished one is reported to keep the run from looking stalled.
+    import concurrent.futures, time
+    started = time.monotonic()
+    def decide(event):
+        return subprocess.run(hook, input=event, text=True, capture_output=True, shell=True, timeout=120, check=True)
+    with concurrent.futures.ThreadPoolExecutor(len(events)) as pool:
+        pending = {pool.submit(decide, event): (event, decision) for event, decision in events}
+        for done in concurrent.futures.as_completed(pending):
+            event, decision = pending[done]
+            assert json.loads(done.result().stdout)["decision"] == decision, (event, time.monotonic() - started)
+            print(json.dumps({"event": "hook_check"}), flush=True)
 
 if mode == "no-init":
     print(json.dumps({"event": "result", "result": {"status": "SUCCESS", "structured_output": {"summary": "ok"}}}))
