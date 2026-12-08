@@ -3142,6 +3142,15 @@ mod tests {
                 },
             )
         };
+        // Every check below must reach the portfolio, not stop earlier for another reason.
+        let reasons: Vec<_> = projects
+            .approved(&known, &[], &Preferences::default(), now)
+            .unwrap()
+            .into_iter()
+            .map(|candidate| candidate.why)
+            .collect();
+        assert_eq!(reasons, [None]);
+        assert!(projects.dispatch_worker(now).unwrap().is_some());
         let mut remote = local;
         remote.autonomy = "suggest".into();
         assert!(check(Some(remote.to_text()), false).unwrap().is_none());

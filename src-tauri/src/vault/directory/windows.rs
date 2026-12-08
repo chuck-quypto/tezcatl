@@ -523,10 +523,29 @@ pub(super) fn directory(
             security.as_ref(),
         )
     })?;
-    if let Some(security) = security {
-        require_private(&security, &file)?;
+    let Some(security) = security else {
+        return Ok(file);
+    };
+    require_private(&security, &file)?;
+    // A rename into a directory opens it as the target without sharing delete access, so a handle
+    // that holds DELETE would refuse every move into this folder. Keep a handle without it.
+    let kept = with_listing(|access| {
+        open_at(
+            parent,
+            name,
+            access | READ_CONTROL,
+            FILE_OPEN,
+            FILE_DIRECTORY_FILE | FILE_WRITE_THROUGH,
+            SHARE,
+            None,
+        )
+    })?;
+    if super::file_identity(&kept)? != super::file_identity(&file)? {
+        return Err(io::Error::other(
+            "The private recovery folder changed while it was opened.",
+        ));
     }
-    Ok(file)
+    Ok(kept)
 }
 
 fn with_listing(open: impl Fn(u32) -> io::Result<File>) -> io::Result<File> {
