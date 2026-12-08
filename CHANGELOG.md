@@ -6,6 +6,11 @@ Notable changes to Tezcatl. The format follows
 
 ## [Unreleased]
 
+## [0.5.0-rc.3] - 2026-12-08
+
+Third release candidate for 0.5.0. Session folders chosen before an upgrade are read again
+when a newer folder was added after it; in rc.2 they stopped indexing.
+
 ## [0.5.0-rc.2] - 2026-12-08
 
 Second release candidate for 0.5.0. It fixes saving notes on Windows, which failed in
@@ -69,6 +74,7 @@ Ubuntu 24.04 x64.
   folder is kept.
 
 [Unreleased]: https://github.com/chuck-quypto/tezcatl/compare/v0.5.0...HEAD
+[0.5.0-rc.3]: https://github.com/chuck-quypto/tezcatl/releases/tag/v0.5.0-rc.3
 [0.5.0-rc.2]: https://github.com/chuck-quypto/tezcatl/releases/tag/v0.5.0-rc.2
 [0.5.0-rc.1]: https://github.com/chuck-quypto/tezcatl/releases/tag/v0.5.0-rc.1
 [0.5.0]: https://github.com/chuck-quypto/tezcatl/releases/tag/v0.5.0
