@@ -279,17 +279,67 @@ impl Access {
         } else {
             effective_aces(expected_aces)? == effective_aces(actual_aces)?
         };
-        if !self.same_owner(&actual)
-            || !self.same_group(&actual)
-            || !self.same_label(&actual)?
-            || protected != actual.protected
-            || !same_dacl
-        {
-            return Err(io::Error::other(
-                "Could not verify the note's Windows access control list.",
-            ));
+        let mut differs = Vec::new();
+        if !self.same_owner(&actual) {
+            differs.push("owner");
         }
-        Ok(())
+        if !self.same_group(&actual) {
+            differs.push("group");
+        }
+        if !self.same_label(&actual)? {
+            differs.push("integrity label");
+        }
+        if protected != actual.protected {
+            differs.push("inheritance");
+        }
+        if !same_dacl {
+            differs.push("access entries");
+        }
+        if differs.is_empty() {
+            return Ok(());
+        }
+        #[allow(unused_mut)]
+        let mut message = format!(
+            "Could not verify the note's Windows access control list ({} changed).",
+            differs.join(", ")
+        );
+        #[cfg(test)]
+        message.push_str(&format!(
+            " Expected {} with protected {protected}, found {}.",
+            self.sddl(),
+            actual.sddl()
+        ));
+        Err(io::Error::other(message))
+    }
+
+    #[cfg(test)]
+    fn sddl(&self) -> String {
+        use windows_sys::Win32::Security::Authorization::ConvertSecurityDescriptorToStringSecurityDescriptorW;
+        let mut text = ptr::null_mut();
+        let mut length = 0;
+        // SAFETY: the descriptor is live and both outputs are writable.
+        if unsafe {
+            ConvertSecurityDescriptorToStringSecurityDescriptorW(
+                self.descriptor.0,
+                SDDL_REVISION_1,
+                OWNER_SECURITY_INFORMATION
+                    | GROUP_SECURITY_INFORMATION
+                    | DACL_SECURITY_INFORMATION
+                    | LABEL_SECURITY_INFORMATION,
+                &mut text,
+                &mut length,
+            )
+        } == 0
+            || text.is_null()
+        {
+            return "an unreadable descriptor".into();
+        }
+        // SAFETY: Windows returned `length` UTF-16 units at `text`.
+        let value =
+            String::from_utf16_lossy(unsafe { std::slice::from_raw_parts(text, length as usize) });
+        // SAFETY: the string was allocated with LocalAlloc.
+        unsafe { LocalFree(text.cast()) };
+        value.trim_end_matches('\0').to_owned()
     }
 
     fn same_owner(&self, other: &Self) -> bool {

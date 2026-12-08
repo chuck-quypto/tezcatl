@@ -681,7 +681,11 @@ fn route_preview_reads_usage_and_quota_without_changing_local_files() {
 
     let root = tempfile::tempdir().unwrap();
     // m-dash is read without following links, and macOS keeps temporary folders under /var.
-    let base = root.path().canonicalize().unwrap();
+    let base = if cfg!(target_os = "macos") {
+        root.path().canonicalize().unwrap()
+    } else {
+        root.path().to_path_buf()
+    };
     let data = base.join("data");
     fs::create_dir(&data).unwrap();
     let database = base.join("usage.sqlite");

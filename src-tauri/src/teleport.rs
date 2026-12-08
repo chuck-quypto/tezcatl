@@ -1405,7 +1405,12 @@ mod tests {
     fn finds_a_session_started_below_a_renamed_checkout() {
         let fixture = tempfile::tempdir().unwrap();
         // macOS keeps temporary folders under the /var link, and origins are read without links.
-        let root = fixture.path().canonicalize().unwrap().join("local-name");
+        let base = if cfg!(target_os = "macos") {
+            fixture.path().canonicalize().unwrap()
+        } else {
+            fixture.path().to_path_buf()
+        };
+        let root = base.join("local-name");
         let nested = root.join("src");
         fs::create_dir_all(&nested).unwrap();
         git(&root, &["init"]);
