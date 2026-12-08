@@ -868,7 +868,9 @@ impl Staged<'_> {
                 };
                 serde_json::to_writer(&mut rev, &record).map_err(io::Error::other)?;
                 let access = windows::Access::read(&displaced)?;
-                access.apply_and_verify(self.file.as_ref().unwrap(), true)?;
+                access
+                    .apply_and_verify(self.file.as_ref().unwrap(), true)
+                    .map_err(|e| during(e, "copying the note's permissions to the draft"))?;
                 (record, access)
             };
             #[cfg(unix)]
@@ -888,7 +890,9 @@ impl Staged<'_> {
                 ));
             }
             #[cfg(windows)]
-            access.verify(&displaced, access.is_protected())?;
+            access
+                .verify(&displaced, access.is_protected())
+                .map_err(|e| during(e, "rechecking the original note"))?;
             self.publish(name).map_err(|e| {
                 if e.kind() == io::ErrorKind::AlreadyExists {
                     conflict("A new file appeared while saving. Your draft is retained.")
@@ -899,7 +903,10 @@ impl Staged<'_> {
             #[cfg(windows)]
             if !access.is_protected() {
                 let file = self.file.as_ref().unwrap();
-                if let Err(error) = access.apply_and_verify(file, false) {
+                if let Err(error) = access
+                    .apply_and_verify(file, false)
+                    .map_err(|e| during(e, "restoring the folder's inherited permissions"))
+                {
                     keep_recovery = true;
                     let secured = access
                         .apply_and_verify(file, true)
@@ -978,6 +985,12 @@ impl Drop for Staged<'_> {
         drop(file);
         let _ = self.directory.remove_child_directory(&self.storage);
     }
+}
+
+// Names the save step an error came from.
+#[cfg(windows)]
+fn during(error: io::Error, step: &str) -> io::Error {
+    io::Error::new(error.kind(), format!("{error} (while {step})"))
 }
 
 fn file_identity(file: &File) -> io::Result<DirectoryId> {
