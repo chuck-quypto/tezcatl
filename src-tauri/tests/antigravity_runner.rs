@@ -176,12 +176,29 @@ fn restricted_antigravity_run_returns_structured_output_and_enforces_boundaries(
     assert!(auth_err.message.contains("authentication failed"));
 }
 
+// What a failed run kept for diagnosis: the fixture's assertion or timeout is on its stderr.
+fn retained_diagnostics(dir: &Path) -> String {
+    let mut text = String::new();
+    for entry in fs::read_dir(dir.join("data"))
+        .into_iter()
+        .flatten()
+        .flatten()
+    {
+        for file in fs::read_dir(entry.path()).into_iter().flatten().flatten() {
+            if let Ok(contents) = fs::read_to_string(file.path()) {
+                text.push_str(&format!("--- {}\n{contents}\n", file.path().display()));
+            }
+        }
+    }
+    text
+}
+
 #[test]
 fn the_installed_hook_authorizes_only_the_exact_finish_tool() {
     let dir = tempfile::tempdir().unwrap();
     let answer = make_runner(dir.path(), "hook-decisions")
         .run(&invocation(), &AtomicBool::new(false))
-        .unwrap();
+        .unwrap_or_else(|e| panic!("{}\n{}", e.message, retained_diagnostics(dir.path())));
     assert_eq!(
         serde_json::from_str::<Value>(&answer).unwrap(),
         json!({"summary": "Grounded synthetic result"})

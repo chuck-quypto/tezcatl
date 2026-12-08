@@ -561,6 +561,7 @@ print('Logged in using ChatGPT')
                 fixture.path().into(),
                 worker.clone(),
             );
+            let started = std::time::Instant::now();
             let command = codex.dispatch_command(&clone, &scratch);
             if mode != "read-denied" {
                 assert!(
@@ -570,7 +571,8 @@ print('Logged in using ChatGPT')
                 continue;
             }
 
-            let command = command.unwrap();
+            let command =
+                command.unwrap_or_else(|e| panic!("{} after {:?}", e.message, started.elapsed()));
             let args: Vec<_> = command
                 .get_args()
                 .map(|arg| arg.to_str().unwrap())

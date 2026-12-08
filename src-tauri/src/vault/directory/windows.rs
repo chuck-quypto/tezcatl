@@ -274,11 +274,7 @@ impl Access {
         let actual = Access::read(staged)?;
         let expected_aces = self.descriptor.aces(self.dacl)?;
         let actual_aces = actual.descriptor.aces(actual.dacl)?;
-        let same_dacl = if self.protected == protected {
-            expected_aces == actual_aces
-        } else {
-            effective_aces(expected_aces)? == effective_aces(actual_aces)?
-        };
+        let same_dacl = distinct_aces(expected_aces)? == distinct_aces(actual_aces)?;
         let mut differs = Vec::new();
         if !self.same_owner(&actual) {
             differs.push("owner");
@@ -375,6 +371,26 @@ fn effective_aces(aces: Option<&[u8]>) -> io::Result<Option<Vec<u8>>> {
         tail = tail.get_mut(length..).ok_or_else(invalid)?;
     }
     Ok(Some(aces))
+}
+
+// The entries that decide access, in order. Provenance is ignored, and an entry that repeats an
+// earlier one changes nothing: restoring inheritance under a folder whose own entries were copied
+// in without the inherited flag adds the same entries again, marked inherited.
+fn distinct_aces(aces: Option<&[u8]>) -> io::Result<Option<Vec<Vec<u8>>>> {
+    let Some(aces) = effective_aces(aces)? else {
+        return Ok(None);
+    };
+    let mut distinct: Vec<Vec<u8>> = Vec::new();
+    let mut tail = aces.as_slice();
+    while let Some(header) = tail.first_chunk::<4>() {
+        let length = usize::from(u16::from_le_bytes([header[2], header[3]]));
+        let (ace, rest) = tail.split_at(length);
+        if !distinct.iter().any(|seen| seen == ace) {
+            distinct.push(ace.to_vec());
+        }
+        tail = rest;
+    }
+    Ok(Some(distinct))
 }
 
 pub(super) fn encrypted(file: &File) -> io::Result<bool> {
