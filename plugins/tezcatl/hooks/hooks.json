@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$(uname)\" in Darwin) \"/Applications/Tezcatl.app/Contents/MacOS/tezcatl-cli\" hook session-start ;; Linux) tezcatl-cli hook session-start ;; *) \"$LOCALAPPDATA/Tezcatl/tezcatl-cli.exe\" hook session-start ;; esac",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$(uname)\" in Darwin) \"/Applications/Tezcatl.app/Contents/MacOS/tezcatl-cli\" hook session-end ;; Linux) tezcatl-cli hook session-end ;; *) \"$LOCALAPPDATA/Tezcatl/tezcatl-cli.exe\" hook session-end ;; esac",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

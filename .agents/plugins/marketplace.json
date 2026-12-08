@@ -1,0 +1,10 @@
+{
+  "name": "tezcatl",
+  "interface": { "displayName": "Tezcatl" },
+  "plugins": [{
+    "name": "tezcatl",
+    "source": { "source": "local", "path": "./plugins/tezcatl" },
+    "policy": { "installation": "AVAILABLE", "authentication": "ON_USE" },
+    "category": "Productivity"
+  }]
+}

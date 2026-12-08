@@ -1,0 +1,16 @@
+{
+  "name": "tezcatl",
+  "owner": {
+    "name": "chuck-quypto"
+  },
+  "plugins": [
+    {
+      "name": "tezcatl",
+      "source": "./plugins/tezcatl",
+      "description": "Refresh the Tezcatl session index when a session ends; point new sessions at the project's latest handoff."
+    }
+  ],
+  "metadata": {
+    "description": "Tezcatl integration for Claude Code."
+  }
+}

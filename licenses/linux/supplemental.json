@@ -1,0 +1,24 @@
+[
+  {
+    "file": "linux/dlopen2-cc80e4a0-LICENSE.txt",
+    "packages": [
+      "dlopen2@0.8.2",
+      "dlopen2_derive@0.4.3"
+    ],
+    "source": "https://raw.githubusercontent.com/OpenByteDev/dlopen2/cc80e4a0a90d499b677fdf7743699b4b3a43a989/LICENSE"
+  },
+  {
+    "file": "linux/libappindicator-rs-eafd1e36-LICENSE-MIT.txt",
+    "packages": [
+      "libappindicator-sys@0.9.0"
+    ],
+    "source": "https://raw.githubusercontent.com/tauri-apps/libappindicator-rs/eafd1e3682a1247f595410266091e9684021cb6f/LICENSE-MIT"
+  },
+  {
+    "file": "linux/libappindicator-rs-eafd1e36-LICENSE-APACHE.txt",
+    "packages": [
+      "libappindicator-sys@0.9.0"
+    ],
+    "source": "https://raw.githubusercontent.com/tauri-apps/libappindicator-rs/eafd1e3682a1247f595410266091e9684021cb6f/LICENSE-APACHE"
+  }
+]

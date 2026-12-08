@@ -1,0 +1,58 @@
+name: Mac preview build
+run-name: Mac preview · ${{ inputs.ref || 'main' }}
+
+# Unsigned Apple Silicon build for trying the UI on a Mac. Not a release: no notarization.
+# Open it with right-click > Open, or run: xattr -dr com.apple.quarantine /Applications/Tezcatl.app
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or SHA to build
+        default: main
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || 'main' }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.15.0'
+          cache: npm
+      - name: Install Rust
+        run: |
+          rustup toolchain install 1.98.0 --profile minimal --no-self-update
+          rustup default 1.98.0
+      - run: npm ci
+      - run: npm run build
+      - name: Build the CLI sidecar
+        run: |
+          cargo build --manifest-path src-tauri/Cargo.toml --release --locked --bin tezcatl-cli
+          cp src-tauri/target/release/tezcatl-cli "src-tauri/target/release/tezcatl-cli-$(rustc -vV | sed -n 's/^host: //p')"
+      - name: Build the unsigned app and DMG
+        run: |
+          cat > "$RUNNER_TEMP/preview.conf.json" <<'JSON'
+          {
+            "bundle": {
+              "externalBin": ["target/release/tezcatl-cli"],
+              "macOS": { "signingIdentity": "-", "hardenedRuntime": false }
+            }
+          }
+          JSON
+          npm run tauri -- build --config "$RUNNER_TEMP/preview.conf.json" --bundles app,dmg --ci -- --locked
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tezcatl-mac-preview-${{ github.run_number }}
+          path: src-tauri/target/release/bundle/dmg/*.dmg
+          if-no-files-found: error
+          retention-days: 14

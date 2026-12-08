@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc" >
+<title id="title">Obsidian mirror — mark for light surfaces</title>
+<desc id="desc">A polished circular black mirror with three calm diagonal ribbons of pale cyan mist. Transparent outside the circle.</desc>
+<defs>
+<linearGradient id="rim" x1="65" y1="60" x2="420" y2="463" gradientUnits="userSpaceOnUse"><stop stop-color="#82969d"/><stop offset=".28" stop-color="#172832"/><stop offset=".63" stop-color="#17252e"/><stop offset=".88" stop-color="#35606c"/><stop offset="1" stop-color="#566f79"/></linearGradient>
+<radialGradient id="glass" cx=".41" cy=".35" r=".77"><stop stop-color="#172730"/><stop offset=".42" stop-color="#09151c"/><stop offset="1" stop-color="#03070b"/></radialGradient>
+<linearGradient id="mist" x1="118" y1="354" x2="371" y2="165" gradientUnits="userSpaceOnUse"><stop stop-color="#69bcc7"/><stop offset=".48" stop-color="#bce9e8"/><stop offset=".83" stop-color="#ecfaf7"/><stop offset="1" stop-color="#69bcc7"/></linearGradient>
+<linearGradient id="mist-secondary" x1="143" y1="343" x2="350" y2="140" gradientUnits="userSpaceOnUse"><stop stop-color="#4fa4b3"/><stop offset=".6" stop-color="#b5e7e8"/><stop offset="1" stop-color="#6aadb9"/></linearGradient>
+</defs>
+<circle cx="256" cy="256" r="222" fill="url(#rim)"/>
+<circle cx="256" cy="256" r="211" fill="url(#glass)"/>
+<circle cx="256" cy="256" r="210" fill="none" stroke="#94bac4" stroke-opacity=".13" stroke-width="1.5"/>
+<path d="M 116 268 C 148 241 176 251 199 229 C 223 207 216 182 241 161 C 260 145 282 146 304 132 C 293 152 271 162 255 174 C 236 190 240 212 220 235 C 194 265 154 257 116 268 Z" fill="url(#mist-secondary)" opacity=".78"/>
+<path d="M 192 375 C 220 340 254 351 278 324 C 298 301 291 281 315 261 C 339 241 366 252 398 231 C 383 260 355 266 335 270 C 317 274 317 297 298 321 C 274 351 239 345 214 364 C 206 371 201 374 192 375 Z" fill="url(#mist-secondary)" opacity=".86"/>
+<path d="M 100 338 C 137 306 177 325 211 291 C 242 261 238 228 268 206 C 297 184 327 197 375 163 C 357 203 327 218 296 216 C 272 214 273 248 251 280 C 224 319 186 327 159 331 C 136 335 118 342 100 338 Z" fill="url(#mist)"/>
+
+</svg>

@@ -1,0 +1,38 @@
+name: Coding agent support
+description: An agent's sessions are missing, misread, or a new agent should be supported.
+labels: [harness]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Agents change their session formats without notice. Never paste a real transcript: replace its text with placeholders and keep only the structure.
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Agent
+      options: [Claude Code, Codex, Pi, Other]
+    validations:
+      required: true
+  - type: input
+    id: agent-version
+    attributes:
+      label: Agent version
+      placeholder: claude --version, codex --version
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Tezcatl version
+      placeholder: 0.5.0
+  - type: textarea
+    id: what
+    attributes:
+      label: What is missing or wrong?
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Redacted sample of the session file's structure
+      render: json

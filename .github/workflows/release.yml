@@ -1,0 +1,392 @@
+name: Release
+run-name: Release · ${{ inputs.reviewed_sha }}
+
+# Builds Windows and signed, notarized macOS installers and the beta Ubuntu package for
+# one reviewed commit on main, attests them, and opens a draft GitHub Release. Publishing the draft is a
+# separate manual step.
+on:
+  workflow_dispatch:
+    inputs:
+      reviewed_sha:
+        description: Full SHA of the reviewed release commit on main
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    if: ${{ github.ref == 'refs/heads/main' && !github.event.repository.private }}
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      REQUESTED_SHA: ${{ inputs.reviewed_sha }}
+      ATTEST_PUBLIC: 'true'
+      REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
+      PUBLIC_ATTESTATIONS_ENABLED: ${{ vars.PUBLIC_ATTESTATIONS_ENABLED }}
+      CARGO_INCREMENTAL: '0'
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - name: Preserve canonical source and notice bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.15.0'
+          cache: npm
+      - name: Check the reviewed commit, versions and release notes
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          node scripts/windows-rc.mjs check
+          node scripts/release-notes.mjs (node -p "require('./package.json').version") > $null
+      - name: Install the qualified Rust toolchain
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          rustup toolchain install 1.98.0 --profile minimal --component rustfmt --component clippy --no-self-update
+          rustup default 1.98.0
+      - run: npm ci
+      - name: Run desktop checks
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          node --test scripts/windows-rc.test.mjs scripts/release-notes.test.mjs
+          npm test
+          npm run build
+          cargo test --manifest-path src-tauri/Cargo.toml --locked --no-fail-fast
+          cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D warnings
+          cargo fmt --manifest-path src-tauri/Cargo.toml --check
+      - name: Regenerate and verify Windows notices
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          cargo fetch --manifest-path src-tauri/Cargo.toml --locked
+          node scripts/generate-notices.mjs x86_64-pc-windows-msvc
+          node scripts/check-release-docs.mjs
+          git diff --exit-code -- THIRD-PARTY-NOTICES.txt licenses/inventory.json
+      - name: Build Windows x64 installer, with its CLI, from locked dependencies
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          cargo build --manifest-path src-tauri/Cargo.toml --release --locked --bin tezcatl-cli
+          npm run tauri -- build --bundles nsis --config src-tauri/tauri.installer.conf.json --ci -- --locked
+      - name: Stage installer, notices, source archives and checksums
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $env:RC_RUST_VERSION = rustc --version
+          $env:RC_CARGO_VERSION = cargo --version
+          node scripts/windows-rc.mjs stage
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-windows-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .local/windows-rc/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+
+  mac:
+    if: ${{ github.ref == 'refs/heads/main' && !github.event.repository.private }}
+    runs-on: macos-15
+    timeout-minutes: 90
+    # Apple signing secrets live only in this environment; require owner approval on it.
+    environment: release
+    env:
+      REQUESTED_SHA: ${{ inputs.reviewed_sha }}
+      ATTEST_PUBLIC: 'true'
+      REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
+      PUBLIC_ATTESTATIONS_ENABLED: ${{ vars.PUBLIC_ATTESTATIONS_ENABLED }}
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+      CARGO_INCREMENTAL: '0'
+      RUSTFLAGS: --remap-path-prefix=/Users/runner=/usr/src/build
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.15.0'
+          cache: npm
+      - name: Check the reviewed commit, versions and signing settings
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_PRIVATE_KEY: ${{ secrets.APPLE_API_PRIVATE_KEY }}
+        run: |
+          test "$(uname -m)" = arm64
+          # The key file exists only for this check and, below, for signing: dependency install
+          # scripts, build scripts and tests run while it is absent.
+          umask 077
+          printf '%s\n' "$APPLE_API_PRIVATE_KEY" > "$RUNNER_TEMP/AuthKey.p8"
+          trap 'rm -f "$RUNNER_TEMP/AuthKey.p8"' EXIT
+          APPLE_API_KEY_PATH="$RUNNER_TEMP/AuthKey.p8" node scripts/mac-rc.mjs check
+          xcodebuild -version
+          xcrun --show-sdk-version
+      - name: Install the qualified Rust toolchain
+        run: |
+          rustup toolchain install 1.98.0 --profile minimal --component rustfmt --component clippy --no-self-update
+          rustup default 1.98.0
+      - run: npm ci
+      - name: Run desktop checks
+        run: |
+          node --test scripts/windows-rc.test.mjs scripts/release-notes.test.mjs
+          npm test
+          npm run build
+          cargo test --manifest-path src-tauri/Cargo.toml --locked --no-fail-fast
+          cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D warnings
+          cargo fmt --manifest-path src-tauri/Cargo.toml --check
+      - name: Regenerate and verify Mac notices
+        run: |
+          cargo fetch --manifest-path src-tauri/Cargo.toml --locked
+          node scripts/generate-notices.mjs aarch64-apple-darwin
+          git diff --exit-code -- licenses/macos
+          node scripts/check-release-docs.mjs
+      - name: Write the App Store Connect API key outside the checkout
+        env:
+          APPLE_API_PRIVATE_KEY: ${{ secrets.APPLE_API_PRIVATE_KEY }}
+        run: |
+          umask 077
+          printf '%s\n' "$APPLE_API_PRIVATE_KEY" > "$RUNNER_TEMP/AuthKey.p8"
+          echo "APPLE_API_KEY_PATH=$RUNNER_TEMP/AuthKey.p8" >> "$GITHUB_ENV"
+      - name: Build, sign and notarize the Apple Silicon app (with its CLI) and DMG
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+        run: |
+          cargo build --manifest-path src-tauri/Cargo.toml --release --locked --bin tezcatl-cli
+          cp src-tauri/target/release/tezcatl-cli src-tauri/target/release/tezcatl-cli-aarch64-apple-darwin
+          npm run tauri -- build --config src-tauri/tauri.macos-installer.conf.json --target aarch64-apple-darwin --bundles app,dmg --ci -- --locked
+      - name: Notarize and staple the DMG itself
+        env:
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+        run: |
+          dmg="src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/Tezcatl_$(node -p "require('./package.json').version")_aarch64.dmg"
+          xcrun notarytool submit "$dmg" --key "$APPLE_API_KEY_PATH" --key-id "$APPLE_API_KEY" --issuer "$APPLE_API_ISSUER" --wait --timeout 30m
+          # stapler fetches the ticket from Apple's CloudKit, which sometimes drops the connection.
+          for attempt in 1 2 3 4; do
+            xcrun stapler staple "$dmg" && break
+            [ "$attempt" -lt 4 ] || exit 1
+            sleep $((attempt * 15))
+          done
+      - name: Remove the API key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/AuthKey.p8"
+      - name: Verify Gatekeeper acceptance and stage the DMG, notices and source archives
+        run: |
+          export RC_RUST_VERSION="$(rustc --version)"
+          export RC_CARGO_VERSION="$(cargo --version)"
+          export RC_MACOS_SDK="$(xcrun --show-sdk-version)"
+          export RC_XCODE_VERSION="$(xcodebuild -version)"
+          node scripts/mac-rc.mjs stage
+          cd .local/mac-rc
+          shasum -a 256 --check SHA256SUMS
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-mac-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .local/mac-rc/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+
+  linux:
+    if: ${{ github.ref == 'refs/heads/main' && !github.event.repository.private }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      REQUESTED_SHA: ${{ inputs.reviewed_sha }}
+      ATTEST_PUBLIC: 'true'
+      REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
+      PUBLIC_ATTESTATIONS_ENABLED: ${{ vars.PUBLIC_ATTESTATIONS_ENABLED }}
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      RUSTFLAGS: --remap-path-prefix=/home/runner=/usr/src/build
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.15.0'
+          cache: npm
+      - name: Check the reviewed commit, versions and release notes
+        run: |
+          node scripts/windows-rc.mjs check
+          node scripts/release-notes.mjs "$(node -p "require('./package.json').version")" > /dev/null
+      - name: Install Linux build prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+      - name: Install the qualified Rust toolchain
+        run: |
+          rustup toolchain install 1.98.0 --profile minimal --component rustfmt --component clippy --no-self-update
+          rustup default 1.98.0
+      - run: npm ci
+      - name: Run desktop checks
+        run: |
+          node --test scripts/linux-rc.test.mjs scripts/release-notes.test.mjs
+          npm test
+          npm run build
+          cargo test --manifest-path src-tauri/Cargo.toml --locked --no-fail-fast
+          cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D warnings
+          cargo fmt --manifest-path src-tauri/Cargo.toml --check
+      - name: Regenerate and verify Linux notices
+        run: |
+          cargo fetch --manifest-path src-tauri/Cargo.toml --locked
+          node scripts/generate-notices.mjs x86_64-unknown-linux-gnu
+          git diff --exit-code -- licenses/linux
+          node scripts/check-release-docs.mjs
+      - name: Build the x86-64 Ubuntu package, with its CLI, from locked dependencies
+        run: |
+          cargo build --manifest-path src-tauri/Cargo.toml --release --locked --bin tezcatl-cli
+          cp src-tauri/target/release/tezcatl-cli src-tauri/target/release/tezcatl-cli-x86_64-unknown-linux-gnu
+          npm run tauri -- build --bundles deb --config src-tauri/tauri.linux-installer.conf.json --ci -- --locked
+          node scripts/linux-rc.mjs inspect
+      - name: Install the package and start the app
+        run: scripts/linux-smoke.sh "src-tauri/target/release/bundle/deb/Tezcatl_$(node -p "require('./package.json').version")_amd64.deb"
+      - name: Stage the package, notices, source archives and checksums
+        run: |
+          export RC_RUST_VERSION="$(rustc --version)"
+          export RC_CARGO_VERSION="$(cargo --version)"
+          node scripts/linux-rc.mjs stage
+          cd .local/linux-rc
+          sha256sum --check --strict SHA256SUMS
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-linux-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .local/linux-rc/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+
+  attest:
+    needs: [windows, mac, linux]
+    if: ${{ github.ref == 'refs/heads/main' && !github.event.repository.private }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # The only job that can request an OIDC signing identity.
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    outputs:
+      version: ${{ steps.assemble.outputs.version }}
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.windows.outputs.artifact-id }}
+          path: windows
+          merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.mac.outputs.artifact-id }}
+          path: mac
+          merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.linux.outputs.artifact-id }}
+          path: linux
+          merge-multiple: true
+      - name: Verify all three platforms and assemble the release files
+        id: assemble
+        run: |
+          (cd windows && sha256sum --check --strict SHA256SUMS)
+          (cd mac && sha256sum --check --strict SHA256SUMS)
+          (cd linux && sha256sum --check --strict SHA256SUMS)
+          version="$(jq -r .version windows/BUILDINFO.json)"
+          test "$version" = "$(jq -r .version mac/BUILDINFO.json)"
+          test "$version" = "$(jq -r .version linux/BUILDINFO.json)"
+          test "$(jq -r .commit windows/BUILDINFO.json)" = "$GITHUB_SHA"
+          test "$(jq -r .commit mac/BUILDINFO.json)" = "$GITHUB_SHA"
+          test "$(jq -r .commit linux/BUILDINFO.json)" = "$GITHUB_SHA"
+          mkdir release
+          mv "windows/Tezcatl_${version}_x64-setup.exe" "mac/Tezcatl_${version}_aarch64.dmg" "linux/Tezcatl_${version}_amd64.deb" release/
+          # The installers now sit beside the zips, so each zip's own checksum list drops them and
+          # still passes sha256sum --check; the top-level SHA256SUMS covers the installers.
+          sed -i "/  Tezcatl_${version}_x64-setup\.exe\$/d" windows/SHA256SUMS
+          sed -i "/  Tezcatl_${version}_aarch64\.dmg\$/d" mac/SHA256SUMS
+          sed -i "/  Tezcatl_${version}_amd64\.deb\$/d" linux/SHA256SUMS
+          (cd windows && sha256sum --check --strict SHA256SUMS) && (cd mac && sha256sum --check --strict SHA256SUMS) && (cd linux && sha256sum --check --strict SHA256SUMS)
+          (cd windows && zip -X -q -r "../release/Tezcatl_${version}_windows-x64-release-materials.zip" .)
+          (cd mac && zip -X -q -r "../release/Tezcatl_${version}_macos-aarch64-release-materials.zip" .)
+          (cd linux && zip -X -q -r "../release/Tezcatl_${version}_linux-amd64-release-materials.zip" .)
+          (cd release && sha256sum -- * > SHA256SUMS)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Create Sigstore-backed GitHub build provenance
+        id: attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: release/*
+          push-to-registry: false
+      - name: Add the verification bundle
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+          VERSION: ${{ steps.assemble.outputs.version }}
+        run: cp "$BUNDLE" "release/Tezcatl_${VERSION}.sigstore.jsonl"
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: release/
+          if-no-files-found: error
+          retention-days: 14
+
+  draft:
+    needs: attest
+    if: ${{ github.ref == 'refs/heads/main' && !github.event.repository.private }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # The only job that can write to the repository; it creates a draft, never a published release.
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.attest.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.attest.outputs.artifact-id }}
+          path: release
+          merge-multiple: true
+      - name: Open the draft release
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$VERSION" --silent 2>/dev/null; then
+            echo "::error::Tag v$VERSION already exists; never reuse a release version"
+            exit 1
+          fi
+          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::A release for v$VERSION already exists"
+            exit 1
+          fi
+          node scripts/release-notes.mjs "$VERSION" > notes.md
+          prerelease=()
+          [[ "$VERSION" == *-rc.* ]] && prerelease=(--prerelease)
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --draft "${prerelease[@]}" --target "$GITHUB_SHA" --title "Tezcatl $VERSION" --notes-file notes.md release/*

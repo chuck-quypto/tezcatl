@@ -1,0 +1,11 @@
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+output/
+.playwright-cli/
+*.local
+.env*
+!.env.example
+tsconfig.tsbuildinfo
+.local/

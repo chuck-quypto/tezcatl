@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "sections"],
+  "properties": {
+    "title": {"type": "string"},
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "text", "assessment", "explanation", "evidence"],
+        "properties": {
+          "key": {"type": "string", "enum": ["objective", "state", "decisions", "constraints", "open", "next"]},
+          "text": {"type": "string"},
+          "assessment": {"type": "string", "enum": ["supported", "inferred", "not_established"]},
+          "explanation": {"type": "string"},
+          "evidence": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "quote"], "properties": {"id": {"type": "string"}, "quote": {"type": "string"}}}}
+        }
+      }
+    }
+  }
+}

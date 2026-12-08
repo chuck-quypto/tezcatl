@@ -1,0 +1,3 @@
+{
+  "bundle": { "resources": { "target/release/tezcatl-cli.exe": "tezcatl-cli.exe" } }
+}

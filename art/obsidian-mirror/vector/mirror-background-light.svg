@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1350" role="img" aria-labelledby="title desc" preserveAspectRatio="xMidYMid slice">
+<title id="title">Obsidian mirror — transparent background for light pages</title>
+<desc id="desc">Oversized translucent circular obsidian mirror on the right, containing soft diagonal ribbons of cyan mist. The left side and canvas are transparent for page content. Native vector artwork.</desc>
+<defs>
+<radialGradient id="mirror-face" cx=".41" cy=".42" r=".67"><stop stop-color="#18343e" stop-opacity=".085"/><stop offset=".72" stop-color="#18343e" stop-opacity=".045"/><stop offset="1" stop-color="#18343e" stop-opacity=".02"/></radialGradient>
+<linearGradient id="bevel" x1="1280" y1="160" x2="2250" y2="1280" gradientUnits="userSpaceOnUse"><stop stop-color="#1c6574" stop-opacity=".19"/><stop offset=".31" stop-color="#1c6574" stop-opacity=".08"/><stop offset=".67" stop-color="#1c6574" stop-opacity=".02"/><stop offset=".88" stop-color="#1c6574" stop-opacity=".11"/><stop offset="1" stop-color="#1c6574" stop-opacity=".03"/></linearGradient>
+<linearGradient id="drift" x1="1365" y1="1090" x2="2130" y2="300" gradientUnits="userSpaceOnUse"><stop stop-color="#2c8091" stop-opacity="0"/><stop offset=".22" stop-color="#2c8091" stop-opacity=".06"/><stop offset=".54" stop-color="#286878" stop-opacity=".15"/><stop offset=".76" stop-color="#286878" stop-opacity=".08"/><stop offset="1" stop-color="#2c8091" stop-opacity="0"/></linearGradient>
+<linearGradient id="veil" x1="1350" y1="500" x2="2250" y2="1030" gradientUnits="userSpaceOnUse"><stop stop-color="#2c8091" stop-opacity="0"/><stop offset=".45" stop-color="#286878" stop-opacity=".065"/><stop offset="1" stop-color="#2c8091" stop-opacity="0"/></linearGradient>
+<radialGradient id="ambient"><stop stop-color="#2c8091" stop-opacity=".045"/><stop offset="1" stop-color="#2c8091" stop-opacity="0"/></radialGradient>
+<filter id="mist-soft" x="-.2" y="-.2" width="1.4" height="1.4"><feGaussianBlur stdDeviation="19"/></filter>
+<filter id="mist-fine" x="-.1" y="-.1" width="1.2" height="1.2"><feGaussianBlur stdDeviation="3"/></filter>
+<clipPath id="mirror-clip"><circle cx="1830" cy="690" r="649"/></clipPath>
+</defs>
+<circle cx="1830" cy="690" r="668" fill="none" stroke="url(#bevel)" stroke-width="16"/>
+<circle cx="1830" cy="690" r="659" fill="url(#mirror-face)"/>
+<circle cx="1830" cy="690" r="649" fill="none" stroke="#1c6574" stroke-opacity=".04" stroke-width="1.2"/>
+<g clip-path="url(#mirror-clip)">
+<ellipse cx="1800" cy="734" rx="500" ry="470" fill="url(#ambient)"/>
+<g fill="url(#drift)" filter="url(#mist-soft)">
+<path d="M1240 1088 C1370 938 1525 1010 1640 873 C1733 762 1691 647 1799 569 C1898 499 2020 549 2190 367 C2145 529 2048 603 1921 604 C1793 606 1843 738 1750 868 C1636 1027 1487 985 1375 1065 C1330 1098 1286 1112 1240 1088Z"/>
+<path d="M1382 683 C1472 593 1575 643 1639 564 C1696 491 1652 429 1735 360 C1800 306 1889 324 1968 238 C1917 351 1841 379 1783 420 C1730 459 1758 543 1680 605 C1593 677 1481 635 1382 683Z"/>
+<path d="M1514 1170 C1606 1044 1742 1092 1827 1002 C1892 934 1863 856 1942 801 C2022 746 2125 773 2238 672 C2181 797 2095 835 2021 844 C1952 854 1973 935 1882 1016 C1776 1112 1630 1081 1514 1170Z"/>
+</g>
+<g fill="url(#drift)" opacity=".65" filter="url(#mist-fine)">
+<path d="M1307 1058 C1410 958 1534 1010 1643 882 C1746 762 1706 655 1803 578 C1911 493 2029 554 2162 399 C2060 568 1954 567 1877 593 C1773 628 1801 772 1696 886 C1586 1003 1437 992 1307 1058Z"/>
+<path d="M1432 658 C1528 609 1586 630 1643 565 C1697 504 1673 430 1740 373 C1792 328 1861 332 1919 285 C1859 359 1798 359 1761 403 C1727 443 1748 516 1680 579 C1610 643 1527 635 1432 658Z"/>
+<path d="M1570 1131 C1669 1075 1760 1091 1838 1007 C1909 932 1886 863 1954 812 C2025 760 2093 782 2185 720 C2126 796 2046 801 1997 831 C1936 869 1951 948 1877 1018 C1795 1095 1669 1091 1570 1131Z"/>
+</g>
+<path d="M1253 751 C1426 577 1582 719 1712 670 C1846 621 1845 474 2040 430 C2207 394 2306 503 2402 408 C2254 607 2152 452 2018 514 C1875 579 1903 704 1759 744 C1583 793 1437 659 1253 751Z" fill="url(#veil)" filter="url(#mist-soft)"/>
+</g>
+</svg>

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Tezcatl",
+  "version": "0.5.0",
+  "identifier": "net.chuckdudley.tezcatl",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [{ "label": "main", "create": false, "title": "Tezcatl", "width": 1100, "height": 760, "minWidth": 600, "minHeight": 400 }],
+    "security": { "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost; img-src 'self' data:" }
+  },
+  "bundle": {
+    "active": true,
+    "publisher": "Chuck Dudley",
+    "copyright": "Copyright 2026 Chuck Dudley",
+    "homepage": "https://github.com/chuck-quypto/tezcatl",
+    "shortDescription": "Reflections of your Claude Code, Codex and Pi journeys, and a vision of what comes next.",
+    "longDescription": "Reflections of your Claude Code, Codex and Pi journeys, and a vision of what comes next. Tezcatl shows what your Claude Code, Codex and Pi sessions did today, where each GitHub project stands, and what to work on next, with which agent. It runs on your computer, with no account, server or telemetry.",
+    "targets": ["nsis"],
+    "resources": {
+      "../LICENSE": "LICENSE",
+      "../NOTICE": "NOTICE",
+      "../THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt",
+      "../docs/PRIVACY.md": "PRIVACY.md",
+      "../plugins/tezcatl/pi/tezcatl.ts": "pi/tezcatl.ts"
+    },
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "installerHooks": "windows/installer-hooks.nsh",
+        "sidebarImage": "installer/sidebar.bmp",
+        "headerImage": "installer/header.bmp"
+      }
+    }
+  }
+}

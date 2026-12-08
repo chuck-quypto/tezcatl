@@ -1,0 +1,10 @@
+{
+  "bundle": {
+    "targets": ["app", "dmg"],
+    "resources": {
+      "../THIRD-PARTY-NOTICES.txt": null,
+      "../licenses/macos/THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt"
+    },
+    "macOS": { "minimumSystemVersion": "12.0", "hardenedRuntime": true }
+  }
+}

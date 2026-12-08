@@ -1,0 +1,12 @@
+{
+  "bundle": {
+    "targets": ["deb"],
+    "category": "DeveloperTool",
+    "externalBin": ["target/release/tezcatl-cli"],
+    "resources": {
+      "../THIRD-PARTY-NOTICES.txt": null,
+      "../licenses/linux/THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt"
+    },
+    "linux": { "deb": { "section": "devel" } }
+  }
+}

@@ -1,0 +1,7 @@
+# Notice fingerprints use canonical text bytes on every host.
+licenses/*.txt text eol=lf
+licenses/macos/* text eol=lf
+src/fonts/*-LICENSE.txt text eol=lf
+/THIRD-PARTY-NOTICES.txt text eol=lf
+/src-tauri/Cargo.lock text eol=lf
+/package-lock.json text eol=lf

@@ -1,0 +1,45 @@
+name: Bug report
+description: Something in Tezcatl doesn't work as described.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Redact names, emails, repository names, keys and session contents from everything you paste or attach.
+        For a security problem, use the private route in SECURITY.md instead.
+  - type: input
+    id: version
+    attributes:
+      label: Tezcatl version
+      placeholder: 0.5.0
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options: [Windows x64, macOS Apple Silicon, Ubuntu 24.04 x64 (.deb beta), Other Linux (source build), Other]
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS version
+      placeholder: Windows 11 24H2, macOS 15.4, Ubuntu 26.04
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Enable ...
+        2. Click ...
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error text or redacted screenshot

@@ -1,0 +1,30 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ \"$(uname)\" = Darwin ]; then \"/Applications/Tezcatl.app/Contents/MacOS/tezcatl-cli\" hook session-start; else tezcatl-cli hook session-start; fi",
+            "commandWindows": "& \"$env:LOCALAPPDATA\\Tezcatl\\tezcatl-cli.exe\" hook session-start",
+            "timeout": 10,
+            "statusMessage": "Checking Tezcatl handoffs"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ \"$(uname)\" = Darwin ]; then \"/Applications/Tezcatl.app/Contents/MacOS/tezcatl-cli\" hook session-end; else tezcatl-cli hook session-end; fi",
+            "commandWindows": "& \"$env:LOCALAPPDATA\\Tezcatl\\tezcatl-cli.exe\" hook session-end",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
