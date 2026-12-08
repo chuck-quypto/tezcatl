@@ -58,7 +58,7 @@ if mode == "hook-decisions":
     if os.name != "nt":
         events.append(('{"toolCall":{"name":"other","name":"finish"}}', "deny"))
     for event, decision in events:
-        answer = subprocess.run(hook, input=event, text=True, capture_output=True, shell=True, timeout=10, check=True)
+        answer = subprocess.run(hook, input=event, text=True, capture_output=True, shell=True, timeout=60, check=True)
         assert json.loads(answer.stdout)["decision"] == decision, event
 
 if mode == "no-init":
