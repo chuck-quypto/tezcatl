@@ -1,7 +1,7 @@
 {
   "target": "x86_64-unknown-linux-gnu",
-  "cargoLockSha256": "82d6348eccac5338c6d908ade470a870d691d80a079f2ca13d0dc5f32b749df8",
-  "npmLockSha256": "0170f92e439fe57896546b94d79582d1d7ee3b3a766928b18b044e8a63677418",
+  "cargoLockSha256": "26ae37e8fdaf2fb598a48910070c1cc95fbae1a06293353ec3969cd8e84c2358",
+  "npmLockSha256": "9fbf8012e4e5feccec9e09448dcb1d856c6ebd8b5264ec9fb2b381375460c6a7",
   "packages": [
     {
       "name": "adler2",
