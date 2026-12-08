@@ -680,9 +680,11 @@ fn route_preview_reads_usage_and_quota_without_changing_local_files() {
     use serde_json::json;
 
     let root = tempfile::tempdir().unwrap();
-    let data = root.path().join("data");
+    // m-dash is read without following links, and macOS keeps temporary folders under /var.
+    let base = root.path().canonicalize().unwrap();
+    let data = base.join("data");
     fs::create_dir(&data).unwrap();
-    let database = root.path().join("usage.sqlite");
+    let database = base.join("usage.sqlite");
     fs::write(
         data.join("routing.toml"),
         format!("mdash_database = {:?}\n", database.to_str().unwrap()),
