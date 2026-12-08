@@ -6,6 +6,11 @@ Notable changes to Tezcatl. The format follows
 
 ## [Unreleased]
 
+## [0.5.0-rc.1] - 2026-12-08
+
+Release candidate for 0.5.0, to check the installers on Windows, macOS and Ubuntu
+before the release. It has the same changes as 0.5.0 below.
+
 ## [0.5.0] - 2026-12-09
 
 Reflections of your Claude Code, Codex and Pi journeys, and a vision of what comes next.
@@ -59,4 +64,5 @@ Ubuntu 24.04 x64.
   folder is kept.
 
 [Unreleased]: https://github.com/chuck-quypto/tezcatl/compare/v0.5.0...HEAD
+[0.5.0-rc.1]: https://github.com/chuck-quypto/tezcatl/releases/tag/v0.5.0-rc.1
 [0.5.0]: https://github.com/chuck-quypto/tezcatl/releases/tag/v0.5.0
