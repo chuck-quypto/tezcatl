@@ -19,7 +19,9 @@ const TIMEOUT: Duration = Duration::from_secs(300);
 // event, then nothing). Claude Code sends its whole answer as one event, so a slow model can be
 // silent for a while; this leaves a wide margin and still fails well before the overall limit.
 const SILENCE: Duration = Duration::from_secs(180);
-const STARTUP_TIMEOUT: Duration = Duration::from_secs(15);
+// Windows PowerShell, which the Windows probes start, can take over 15 s to start cold on a busy
+// machine.
+const STARTUP_TIMEOUT: Duration = Duration::from_secs(if cfg!(windows) { 60 } else { 15 });
 
 pub struct Limits {
     pub total: Duration,
