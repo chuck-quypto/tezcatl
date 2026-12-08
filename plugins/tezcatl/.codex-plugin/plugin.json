@@ -1,6 +1,6 @@
 {
   "name": "tezcatl",
-  "version": "0.5.0-rc.1",
+  "version": "0.5.0-rc.2",
   "description": "Tezcatl session hooks: point a new session at the project's latest saved handoff, and refresh the session index when a turn ends.",
   "hooks": "./hooks/codex-hooks.json",
   "interface": {
