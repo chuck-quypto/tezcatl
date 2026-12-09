@@ -10,6 +10,13 @@ data="${XDG_DATA_HOME:-$HOME/.local/share}/net.chuckdudley.tezcatl"
 Xvfb :99 -screen 0 1280x800x24 >/dev/null 2>&1 &
 display=$!
 trap 'kill "$display" 2>/dev/null || true' EXIT
+# Xvfb starts in the background; GTK fails if the app connects before the display is up.
+for _ in $(seq 30); do
+  [ -S /tmp/.X11-unix/X99 ] && break
+  kill -0 "$display" 2>/dev/null || { echo "::error::Xvfb exited before the display was ready"; exit 1; }
+  sleep 1
+done
+test -S /tmp/.X11-unix/X99 || { echo "::error::Xvfb display :99 was not ready within 30 seconds"; exit 1; }
 DISPLAY=:99 tezcatl &
 app=$!
 for _ in $(seq 60); do
