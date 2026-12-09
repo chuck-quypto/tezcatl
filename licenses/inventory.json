@@ -1,7 +1,7 @@
 {
   "target": "x86_64-pc-windows-msvc",
-  "cargoLockSha256": "74704b94f67fe7f8ae5c46595e2e8db782f108945b9bfb615503f1f02d5d49db",
-  "npmLockSha256": "3509d4a7b38c47362b51ad7934bdef6c51ccae394f41a455649ac9108b140e31",
+  "cargoLockSha256": "82d6348eccac5338c6d908ade470a870d691d80a079f2ca13d0dc5f32b749df8",
+  "npmLockSha256": "0170f92e439fe57896546b94d79582d1d7ee3b3a766928b18b044e8a63677418",
   "packages": [
     {
       "name": "adler2",
