@@ -6,21 +6,6 @@ Notable changes to Tezcatl. The format follows
 
 ## [Unreleased]
 
-## [0.5.0-rc.3] - 2026-12-08
-
-Third release candidate for 0.5.0. Session folders chosen before an upgrade are read again
-when a newer folder was added after it; in rc.2 they stopped indexing.
-
-## [0.5.0-rc.2] - 2026-12-08
-
-Second release candidate for 0.5.0. It fixes saving notes on Windows, which failed in
-rc.1, and gives Windows PowerShell checks longer to start.
-
-## [0.5.0-rc.1] - 2026-12-08
-
-Release candidate for 0.5.0, to check the installers on Windows, macOS and Ubuntu
-before the release. It has the same changes as 0.5.0 below.
-
 ## [0.5.0] - 2026-12-09
 
 Reflections of your Claude Code, Codex and Pi journeys, and a vision of what comes next.
@@ -73,8 +58,23 @@ Ubuntu 24.04 x64.
 - No automatic updater. Quit Tezcatl before installing a newer version; the data
   folder is kept.
 
+## [0.5.0-rc.3] - 2026-12-08
+
+Third release candidate for 0.5.0. Session folders chosen before an upgrade are read again
+when a newer folder was added after it; in rc.2 they stopped indexing.
+
+## [0.5.0-rc.2] - 2026-12-08
+
+Second release candidate for 0.5.0. It fixes saving notes on Windows, which failed in
+rc.1, and gives Windows PowerShell checks longer to start.
+
+## [0.5.0-rc.1] - 2026-12-08
+
+Release candidate for 0.5.0, to check the installers on Windows, macOS and Ubuntu
+before the release. It has the same changes as 0.5.0 above.
+
 [Unreleased]: https://github.com/chuck-quypto/tezcatl/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/chuck-quypto/tezcatl/releases/tag/v0.5.0
 [0.5.0-rc.3]: https://github.com/chuck-quypto/tezcatl/releases/tag/v0.5.0-rc.3
 [0.5.0-rc.2]: https://github.com/chuck-quypto/tezcatl/releases/tag/v0.5.0-rc.2
 [0.5.0-rc.1]: https://github.com/chuck-quypto/tezcatl/releases/tag/v0.5.0-rc.1
-[0.5.0]: https://github.com/chuck-quypto/tezcatl/releases/tag/v0.5.0

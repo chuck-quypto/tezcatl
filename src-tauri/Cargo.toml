@@ -1,6 +1,6 @@
 [package]
 name = "tezcatl"
-version = "0.5.0-rc.3"
+version = "0.5.0"
 description = "Reflections of your Claude Code, Codex and Pi journeys, and a vision of what comes next."
 license = "Apache-2.0"
 repository = "https://github.com/chuck-quypto/tezcatl"
