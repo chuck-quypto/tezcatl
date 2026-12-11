@@ -12,6 +12,7 @@ overview, see the [README](../README.md). To see exactly what is read, stored an
 - [Sessions](#sessions)
 - [Summaries, handoffs and work packages](#summaries-handoffs-and-work-packages)
 - [Projects](#projects)
+- [Missions](#missions)
 - [Notes](#notes)
 - [Settings](#settings)
 - [For agents: CLI, MCP and hooks](#for-agents-cli-mcp-and-hooks)
@@ -379,7 +380,7 @@ Manage projects opens it. Each setting is explained in the file:
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `harnesses` | Codex, Claude Code | Harnesses to suggest |
+| `harnesses` | Codex, Claude Code | Harnesses to suggest: any of `"Codex"`, `"Claude Code"` and `"Antigravity"` |
 | `default` | Codex | Used when nothing else decides |
 | `fresh_after_sessions` | 3 | After this many chats in a row in one harness, suggest the other |
 | `low_headroom_percent` | 20 | Avoid a harness with less allowance left than this |
@@ -432,9 +433,12 @@ last-opened notes folder and never overwrite anything.
 Open Settings with ⚙ in the sidebar.
 
 - **Session folders:** the folders Tezcatl indexes, read-only. **Found on this computer**
-  offers the standard folders it finds: `~/.claude/projects`, `~/.codex/sessions` and
-  `~/.pi/agent/sessions` (or their `CLAUDE_CONFIG_DIR`, `CODEX_HOME` and
-  `PI_CODING_AGENT_DIR` equivalents). When a folder is one Codex day folder
+  offers the standard folders it finds: `~/.claude/projects`, `~/.codex/sessions`,
+  `~/.pi/agent/sessions` and the Antigravity CLI, App and IDE `brain` folders
+  (`~/.gemini/antigravity-cli/brain`, `~/.gemini/antigravity/brain` and
+  `~/.gemini/antigravity-ide/brain`), or their `CLAUDE_CONFIG_DIR`, `CODEX_HOME`,
+  `PI_CODING_AGENT_DIR`, `ANTIGRAVITY_CLI_DIR`, `ANTIGRAVITY_APP_DIR` and
+  `ANTIGRAVITY_IDE_DIR` equivalents. When a folder is one Codex day folder
   (`sessions/YYYY/MM/DD`), later day folders are added automatically.
 - **Refresh:** check session files every 30 seconds while Tezcatl is open.
 - **Index maintenance:** rebuild the session index from your session files. Saved handoffs

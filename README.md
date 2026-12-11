@@ -8,8 +8,8 @@
 **Reflections of your Claude Code, Codex and Pi journeys, and a vision of what comes next.**
 
 *Tezcatl* (TESS-kaht-l) is Nahuatl for "mirror". It is a desktop companion that
-shows you what your agent sessions did today, where each GitHub project stands,
-and what to work on next, with which agent.
+shows you what your Claude Code, Codex, Antigravity and Pi sessions did today,
+where each GitHub project stands, and what to work on next, with which agent.
 
 <p align="center">
   <img src="docs/assets/today.png" alt="Tezcatl's Today screen: a morning report, then each project's sessions with where they left off" width="900">
@@ -23,10 +23,10 @@ locally, and has no account, server or telemetry.
 - **Today:** every agent session that ran today, grouped by project, with what it
   did, whether it is still active, token and tool counts, and a one-click
   **Continue**.
-- **Sessions:** a local, searchable index of all your Claude Code, Codex and Pi
-  chats, with per-turn activity.
-- **Handoffs and summaries:** generated from real chats by the Codex or Claude Code
-  CLI you already sign in to, with secrets masked. You can preview the exact text before
+- **Sessions:** a local, searchable index of all your Claude Code, Codex, Antigravity
+  and Pi chats, with per-turn activity.
+- **Handoffs and summaries:** generated from real chats by the Codex, Claude Code or
+  Antigravity CLI you already sign in to, with secrets masked. You can preview the exact text before
   it is sent (one-click **Continue** sends it straight away), and nothing is written to
   your notes until you approve it.
 - **Projects:** the GitHub repositories you choose to track, with pull requests,
@@ -44,8 +44,10 @@ locally, and has no account, server or telemetry.
   session prompt, and a check after two weeks on whether your fix is holding.
 - **For agents:** `tezcatl-cli` and an MCP server give coding agents the same
   index, and hooks point every new session at its project's latest handoff.
-- **Antigravity (experimental):** Antigravity CLI, App and IDE sessions are indexed
-  and can be used for summaries and handoffs alongside the other three agents.
+- **Antigravity:** sessions from the Antigravity CLI, App and IDE are indexed like the
+  others, with activity, summaries and handoffs, headroom-aware suggestions and hooks.
+- **Teleport:** continue a chat in another agent or account through a handoff, for
+  example when one runs low on allowance.
 - **Running approved tasks (experimental):** tasks you approve run unattended in a
   fresh clone and come back as draft pull requests. Off until you turn it on per project.
 
@@ -64,7 +66,8 @@ Each release lists SHA-256 checksums and GitHub build attestations; see
 [verifying a download](RELEASING.md#verify-a-download).
 
 You'll want at least one of [Claude Code](https://docs.anthropic.com/en/docs/claude-code),
-[Codex](https://github.com/openai/codex) or [Pi](https://github.com/badlogic/pi-mono),
+[Codex](https://github.com/openai/codex), [Antigravity](https://antigravity.google/) or
+[Pi](https://github.com/badlogic/pi-mono),
 and the [GitHub CLI](https://cli.github.com/) signed in for Projects.
 
 ### Known issues in 0.5.0
@@ -81,7 +84,7 @@ Fixes are tracked in the [0.5.1 milestone](https://github.com/chuck-quypto/tezca
 ## Quick start
 
 1. Install and open Tezcatl.
-2. Tezcatl finds the session folders of Claude Code, Codex and Pi on your computer
+2. Tezcatl finds the session folders of Claude Code, Codex, Antigravity and Pi on your computer
    and offers to use them. Choose **Use these folders**.
 3. Open **Projects** and choose which of your GitHub repositories to track.
 4. Let your agents use it too:
@@ -94,10 +97,10 @@ Fixes are tracked in the [0.5.1 milestone](https://github.com/chuck-quypto/tezca
    where `<CLI>` is `"$env:LOCALAPPDATA\Tezcatl\tezcatl-cli.exe"` on Windows,
    `/Applications/Tezcatl.app/Contents/MacOS/tezcatl-cli` on macOS and `tezcatl-cli`
    on Linux. [Connect your agents](docs/USER_GUIDE.md#connect-your-agents) also adds
-   the hooks plugin and the Pi extension.
+   the hooks plugin, the Pi extension and the Antigravity MCP entry and hooks.
 
 The [user guide](docs/USER_GUIDE.md) covers every screen, the CLI, all MCP tools,
-the Claude Code, Codex and Pi hooks, and `routing.toml`. Read
+the Claude Code, Codex, Antigravity and Pi hooks, and `routing.toml`. Read
 [privacy and storage](docs/PRIVACY.md) to see exactly what is read, stored and sent.
 
 ## Develop
@@ -139,4 +142,4 @@ and [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt). The name and icon are
 covered by [TRADEMARKS.md](TRADEMARKS.md).
 
 Tezcatl is an independent project. It is not affiliated with or endorsed by
-Anthropic, OpenAI, GitHub or the Pi project.
+Anthropic, OpenAI, Google, GitHub or the Pi project.
