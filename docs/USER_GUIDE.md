@@ -1,6 +1,6 @@
 # Tezcatl user guide
 
-*Reflections of your Claude Code, Codex and Pi journeys, and a vision of what comes next.*
+*Reflections of your Claude Code, Codex, Pi and Antigravity journeys, and a vision of what comes next.*
 
 Everything Tezcatl does, screen by screen, and how coding agents use it. For a short
 overview, see the [README](../README.md). To see exactly what is read, stored and sent, see
