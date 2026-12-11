@@ -18,8 +18,8 @@
     "publisher": "Chuck Dudley",
     "copyright": "Copyright 2026 Chuck Dudley",
     "homepage": "https://github.com/chuck-quypto/tezcatl",
-    "shortDescription": "Reflections of your Claude Code, Codex and Pi journeys, and a vision of what comes next.",
-    "longDescription": "Reflections of your Claude Code, Codex and Pi journeys, and a vision of what comes next. Tezcatl shows what your Claude Code, Codex and Pi sessions did today, where each GitHub project stands, and what to work on next, with which agent. It runs on your computer, with no account, server or telemetry.",
+    "shortDescription": "Reflections of your Claude Code, Codex, Pi and Antigravity journeys, and a vision of what comes next.",
+    "longDescription": "Reflections of your Claude Code, Codex, Pi and Antigravity journeys, and a vision of what comes next. Tezcatl shows what your Claude Code, Codex and Pi sessions did today, where each GitHub project stands, and what to work on next, with which agent. It runs on your computer, with no account, server or telemetry.",
     "targets": ["nsis"],
     "resources": {
       "../LICENSE": "LICENSE",

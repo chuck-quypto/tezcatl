@@ -5,7 +5,7 @@
   <img src="docs/assets/hero-light.webp" alt="" width="1280" height="720">
 </picture>
 
-**Reflections of your Claude Code, Codex and Pi journeys, and a vision of what comes next.**
+**Reflections of your Claude Code, Codex, Pi and Antigravity journeys, and a vision of what comes next.**
 
 *Tezcatl* (TESS-kaht-l) is Nahuatl for "mirror". It is a desktop companion that
 shows you what your Claude Code, Codex, Antigravity and Pi sessions did today,
