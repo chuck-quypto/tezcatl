@@ -52,6 +52,7 @@ locally, and has no account, server or telemetry.
 ## Download
 
 Installers are on the [Releases page](https://github.com/chuck-quypto/tezcatl/releases).
+The [project page](https://chuckdudley.net/projects/tezcatl/) has an overview.
 
 | Platform | Package | Notes |
 | --- | --- | --- |
@@ -65,6 +66,17 @@ Each release lists SHA-256 checksums and GitHub build attestations; see
 You'll want at least one of [Claude Code](https://docs.anthropic.com/en/docs/claude-code),
 [Codex](https://github.com/openai/codex) or [Pi](https://github.com/badlogic/pi-mono),
 and the [GitHub CLI](https://cli.github.com/) signed in for Projects.
+
+### Known issues in 0.5.0
+
+- If Tezcatl reports that it couldn't read some files, its session index may be damaged.
+  Use **Settings → Index maintenance** to rebuild it; your session logs, handoffs and
+  reviews are kept ([#8](https://github.com/chuck-quypto/tezcatl/issues/8)).
+- New installs suggest Codex first and leave Antigravity out of suggestions. Edit
+  `harnesses` and `default` in [`routing.toml`](docs/USER_GUIDE.md#harness-choices-routingtoml)
+  to match the agents you use ([#9](https://github.com/chuck-quypto/tezcatl/issues/9)).
+
+Fixes are tracked in the [0.5.1 milestone](https://github.com/chuck-quypto/tezcatl/milestone/1).
 
 ## Quick start
 
